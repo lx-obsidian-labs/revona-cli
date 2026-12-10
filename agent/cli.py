@@ -10,7 +10,7 @@ from typing import Any
 
 from . import ensure_dirs, CONFIG_PATH, DEFAULT_MODEL, BASE_URL, APP_NAME, COMPANY, REVONA_ASCII, C_ACCENT
 from .client import get_client
-from .config import load_config, save_config
+from .config import get_api_key, load_config, save_config
 from .context import build_context
 from .agent import plan, build, run_agent, orchestrator_build
 from .mission import Mission
@@ -196,8 +196,11 @@ def _handle_slash(cmd: str, client, mdl, messages, history, redo_stack, plan_mod
         cfg = load_config()
         if not CONFIG_PATH.exists():
             save_config({"model": cfg.get("model", DEFAULT_MODEL)})
-        key = cfg.get("api_key") or ""
-        if key:
+        try:
+            key = get_api_key(cfg)
+        except RuntimeError:
+            console.print("[yellow]NVIDIA_API_KEY not set; skipping model refresh.[/]")
+        else:
             try:
                 refresh_models(key, BASE_URL)
             except Exception:
@@ -395,13 +398,12 @@ def models(search, category):
 def refresh():
     """Refresh cached model list from NVIDIA."""
     cfg = load_config()
-    key = cfg.get("api_key") or ""
-    if not key:
-        console.print("[yellow]NVIDIA_API_KEY not found.[/]")
-        return
     try:
+        key = get_api_key(cfg)
         models = refresh_models(key, BASE_URL)
         console.print(f"[green]Cached {len(models)} models.[/]")
+    except RuntimeError as e:
+        console.print(f"[yellow]{e}[/]")
     except Exception as e:
         console.print(f"[red]{e}[/]")
 
