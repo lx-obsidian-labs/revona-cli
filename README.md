@@ -1,59 +1,74 @@
 # Revona CLI
 
-**Developer automation project | LX Obsidian Labs**
+Revona is a Python command-line engineering assistant with an interactive terminal interface, prompt-based commands, model selection, repository context, and optional tool execution. It is an alpha project; command availability does not imply production readiness.
 
-**Development stage:** Active Development (not a production-readiness claim)  
-**CI evidence (2026-11-07):** [Python package smoke test run 42397053506](https://github.com/lx-obsidian-labs/revona-cli/actions/runs/42397053506) completed successfully at commit `217acf1338b2b32a32991bbb0615396dd80a66ce`. End-to-end command security remains unverified.  
-**Verification:** Automated tests and CI are configured; the workspace-hardening PR was merged on 2026-11-06 as commit `29ae775ab620490a3aaaa280546736d894af8052`; current default-branch CI results and end-to-end behavior still require independent verification.  
-**Implemented scope under review:** CLI packaging, agent configuration, session storage, file tools and opt-in command execution.  
-**Next milestone:** Verify the merged workspace-hardening changes on the default branch, then test tool authorization, filesystem boundaries and shell execution end to end.
+## Requirements and installation
 
-Development stage and engineering quality are separate assessments. Unimplemented roadmap features are not defects; weaknesses in implemented security boundaries remain relevant. [Evaluation standard](https://github.com/lx-obsidian-labs/lx-obsidian-labs/blob/main/PORTFOLIO_EVALUATION.md).
+- Python 3.11 or later.
+- An NVIDIA NIM API key for model requests.
 
-Revona CLI is part of LX Obsidian Labs' exploration of AI-assisted development workflows and agent tooling.
+From the repository root:
 
-> **Verification status:** This introduction does not certify the current CLI commands, supported providers, installation procedure or release readiness. Review the source and release artifacts before using this software.
+```bash
+python -m pip install -e .
+```
 
-## Engineering areas to explore
+Set the API key in your shell before starting Revona. For PowerShell:
 
-- Command-line interface design and developer experience
-- Agent orchestration and automation workflows
-- Integration boundaries, configuration and error handling
-- Testing and operational reliability
+```powershell
+$env:NVIDIA_API_KEY = "<your-key>"
+```
 
-These are areas for technical review, **not a verified list of completed features**.
+For Bash:
 
-## Getting started
+```bash
+export NVIDIA_API_KEY="<your-key>"
+```
 
-1. Clone the repository.
-2. Inspect the root project manifest and documentation to identify the actual runtime and supported commands.
-3. Review configuration examples before entering credentials.
-4. Do not commit API keys or other secrets.
-5. Run only the installation and test commands confirmed by the source.
+The CLI reads credentials from `NVIDIA_API_KEY`; it does not persist them in its local model configuration. Keep the key out of source control and logs.
 
-## Documentation roadmap
+## Start using Revona
 
-- [ ] Verify source structure, original authorship and upstream dependencies
-- [ ] Document supported operating systems and runtime requirements
-- [ ] Provide verified installation and first-run examples
-- [ ] Explain CLI commands with actual terminal output
-- [ ] Describe agent architecture and provider integrations
-- [ ] Add automated tests and CI evidence
-- [ ] Publish versioned releases and a changelog
-- [ ] Add license and third-party attribution after review
+```bash
+revona --help
+revona
+```
 
-## Evidence and security
+Running `revona` without a subcommand opens the interactive terminal interface. The available one-shot commands are:
 
-- [Python test workflow](.github/workflows/python-package.yml)
-- [Workspace boundary regression tests](tests/test_workspace_boundary.py)
-- [Shell execution boundary tests](tests/test_shell_boundary.py)
-- [Security model and limitations](docs/SECURITY_MODEL.md)
-- [Engineering case study](docs/ENGINEERING_CASE_STUDY.md)
+```bash
+revona plan "Describe the change to plan"
+revona run "Ask Revona to work on a task"
+revona build "Describe a project to build"
+```
 
-These links identify inspectable implementation and test assets; they are not a substitute for a passing CI run.
+`plan` generates a plan without execution. `run` executes a prompt. `build` presents a plan for approval before execution; the `--yes` option skips that approval prompt, so use it only when that behavior is intended.
 
-## Engineering portfolio
+Other commands include `revona config`, `revona models`, and `revona refresh`. Use `revona COMMAND --help` for command-specific options.
 
-Maintained by **LX Obsidian Labs**, founded by Nathan Vilane.
+## Local state and command execution
 
-[Portfolio](https://github.com/lx-obsidian-labs) · [Contact](mailto:vilanenathan@gmail.com)
+Revona stores its model preference, session data, and model cache under `.agent/` in the current working directory. Do not commit generated session files or credentials.
+
+Shell execution is disabled by default. Review [the security model](docs/SECURITY_MODEL.md) before enabling any tool permissions or running Revona against an untrusted repository.
+
+The cockpit's system-health panel is not currently connected to build or test execution; unprovided measurements are shown as not measured or not run.
+
+## Checks
+
+Run the checked-in Python unit tests with:
+
+```bash
+python -m unittest discover -s tests
+```
+
+The tests cover selected package, workspace, session, and shell-execution boundaries. Passing tests do not certify every command path or production deployment.
+
+## Repository map
+
+- `agent/` — CLI, terminal interface, agent orchestration, tools, and local state.
+- `tests/` — unit and boundary tests.
+- `docs/` — security and engineering notes.
+- `pyproject.toml` — package metadata and the `revona` console entry point.
+
+**Maintainer:** [LX Obsidian Labs](https://github.com/lx-obsidian-labs)

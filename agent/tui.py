@@ -77,25 +77,36 @@ class ConfidenceEngine:
 
 class EngineeringPulse:
     def __init__(self):
-        self.health: float = 1.0
-        self.risk: str = "Low"
-        self.velocity: str = "High"
-        self.quality: str = "Excellent"
-        self.build: str = "PASS"
-        self.tests_passing: float = 100.0
-        self.coverage: float = 0.0
+        self.health: float | None = None
+        self.risk: str = "Not assessed"
+        self.velocity: str = "Not assessed"
+        self.quality: str = "Not assessed"
+        self.build: str = "Not run"
+        self.tests_passing: float | None = None
+        self.coverage: float | None = None
 
     def render(self) -> str:
-        health_pct = self.health * 100
-        bar_len = 20
-        filled = int(health_pct / 100 * bar_len)
-        bar = "█" * filled + "░" * (bar_len - filled)
-        color = _GREEN if health_pct >= 80 else (_AMBER if health_pct >= 50 else _RED)
+        if self.health is None:
+            health = "Not measured"
+        else:
+            health_pct = self.health * 100
+            bar_len = 20
+            filled = int(health_pct / 100 * bar_len)
+            bar = "█" * filled + "░" * (bar_len - filled)
+            color = _GREEN if health_pct >= 80 else (_AMBER if health_pct >= 50 else _RED)
+            health = f"[{color}]{bar}[/] {health_pct:.0f}%"
+
+        build_color = _GREEN if self.build.upper() == "PASS" else (
+            _RED if self.build.upper() == "FAIL" else _MUTED
+        )
+        tests = "Not measured" if self.tests_passing is None else f"{self.tests_passing:.0f}%"
+        coverage = "Not measured" if self.coverage is None else f"{self.coverage:.0f}%"
+
         return (
-            f"  Health   [{color}]{bar}[/] {health_pct:.0f}%\n"
-            f"  Build    [{_GREEN if self.build == 'PASS' else _RED}]{self.build}[/]\n"
-            f"  Tests    {self.tests_passing:.0f}%\n"
-            f"  Coverage {self.coverage:.0f}%\n"
+            f"  Health   {health}\n"
+            f"  Build    [{build_color}]{self.build}[/]\n"
+            f"  Tests    {tests}\n"
+            f"  Coverage {coverage}\n"
             f"  Risk     {self.risk}"
         )
 
