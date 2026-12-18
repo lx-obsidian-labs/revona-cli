@@ -2,26 +2,26 @@
 
 **Developer automation project | LX Obsidian Labs**
 
-**Development stage:** Active Development (not a production-readiness claim)  
-**CI evidence (2026-11-07):** [Python package smoke test run 42397053506](https://github.com/lx-obsidian-labs/revona-cli/actions/runs/42397053506) completed successfully at commit `217acf1338b2b32a32991bbb0615396dd80a66ce`. End-to-end command security remains unverified.  
-**Verification:** Automated tests and CI are configured; the workspace-hardening PR was merged on 2026-11-06 as commit `29ae775ab620490a3aaaa280546736d894af8052`; current default-branch CI results and end-to-end behavior still require independent verification.  
+Revona CLI explores AI-assisted developer workflows, local project tooling and controlled automation from a command-line interface.
+
+**Development stage:** Active development; not represented as production-ready.  
+**Latest inspected CI evidence (2026-12-18):** [Python package smoke test #25](https://github.com/lx-obsidian-labs/revona-cli/actions/runs/42397248284) completed successfully for commit `8d88851e19835627f48af76421652f78f24611c8`. This is evidence for that workflow run, not a security certification or proof of safe arbitrary command execution.  
 **Implemented scope under review:** CLI packaging, agent configuration, session storage, file tools and opt-in command execution.  
-**Next milestone:** Verify the merged workspace-hardening changes on the default branch, then test tool authorization, filesystem boundaries and shell execution end to end.
+**Next milestone:** Validate tool authorization, filesystem boundaries and shell execution end to end on the current default branch.
 
-Development stage and engineering quality are separate assessments. Unimplemented roadmap features are not defects; weaknesses in implemented security boundaries remain relevant. [Evaluation standard](https://github.com/lx-obsidian-labs/lx-obsidian-labs/blob/main/PORTFOLIO_EVALUATION.md).
+Development stage and engineering quality are separate assessments. Unimplemented roadmap features are not defects; weaknesses in implemented security boundaries remain relevant. See the [portfolio evaluation standard](https://github.com/lx-obsidian-labs/lx-obsidian-labs/blob/main/PORTFOLIO_EVALUATION.md).
 
-Revona CLI is part of LX Obsidian Labs' exploration of AI-assisted development workflows and agent tooling.
+> **Security notice:** The documented security model is experimental and does not provide a hardened sandbox. Treat shell execution as powerful local code execution. Do not run untrusted agent instructions or expose sensitive workspaces to the tool.
 
-> **Verification status:** This introduction does not certify the current CLI commands, supported providers, installation procedure or release readiness. Review the source and release artifacts before using this software.
-
-## Engineering areas to explore
+## Engineering areas
 
 - Command-line interface design and developer experience
 - Agent orchestration and automation workflows
 - Integration boundaries, configuration and error handling
-- Testing and operational reliability
+- Filesystem workspace boundaries and explicit tool authorization
+- Regression testing and operational reliability
 
-These are areas for technical review, **not a verified list of completed features**.
+These areas describe the implementation under review, not a claim that every boundary is production-hardened.
 
 ## Getting started
 
@@ -30,15 +30,15 @@ These are areas for technical review, **not a verified list of completed feature
 3. Review configuration examples before entering credentials.
 4. Do not commit API keys or other secrets.
 5. Run only the installation and test commands confirmed by the source.
+6. Review [SECURITY_MODEL.md](docs/SECURITY_MODEL.md) before enabling command execution.
 
 ## Documentation roadmap
 
-- [ ] Verify source structure, original authorship and upstream dependencies
-- [ ] Document supported operating systems and runtime requirements
+- [ ] Verify supported operating systems and runtime requirements
 - [ ] Provide verified installation and first-run examples
-- [ ] Explain CLI commands with actual terminal output
+- [ ] Document commands with reproducible terminal output
 - [ ] Describe agent architecture and provider integrations
-- [ ] Add automated tests and CI evidence
+- [ ] Add explicit threat model and security acceptance criteria
 - [ ] Publish versioned releases and a changelog
 - [ ] Add license and third-party attribution after review
 
@@ -50,7 +50,7 @@ These are areas for technical review, **not a verified list of completed feature
 - [Security model and limitations](docs/SECURITY_MODEL.md)
 - [Engineering case study](docs/ENGINEERING_CASE_STUDY.md)
 
-These links identify inspectable implementation and test assets; they are not a substitute for a passing CI run.
+A passing CI run validates only the checks it executes. End-to-end security, hostile-input handling and safe operation on untrusted repositories still require dedicated testing.
 
 ## Engineering portfolio
 
